@@ -1,3 +1,7 @@
+> **This is a modified fork of WestPlay 2.4.1**, under the GNU GPL-3.0-or-later. It is not affiliated with or
+> endorsed by the official WestPlay or its author, and it does not update itself to the official releases. What
+> this fork changes is in its commit history.
+
 <p align="center"><img src="ui/public/westplay.png" width="112" alt="WestPlay"></p>
 
 <h1 align="center">WestPlay</h1>

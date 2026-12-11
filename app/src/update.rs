@@ -10,6 +10,9 @@
 //! them in (setup's `updated`).
 //!
 //! A development build is never updated: it looks for nothing.
+//!
+//! This fork is never updated either ([`UPDATES`]): the endpoint is the official WestPlay's, whose releases would
+//! replace this build with theirs.
 
 use std::sync::Mutex;
 use std::time::Duration;
@@ -18,6 +21,9 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
 use westplay_host::log;
+
+/// Off in this fork: it never looks for, downloads or installs the official WestPlay's releases.
+const UPDATES: bool = false;
 
 /// The first look, once WestPlay has started (not to slow its start).
 const FIRST_LOOK: Duration = Duration::from_secs(30);
@@ -61,7 +67,7 @@ struct Progress {
 
 /// Looks for updates in the background, from now on: a little after the start, then every few hours.
 pub fn watch(app: &AppHandle) {
-    if cfg!(debug_assertions) {
+    if !UPDATES || cfg!(debug_assertions) {
         return;
     }
     let app = app.clone();
@@ -116,7 +122,7 @@ pub fn update_offer(updates: State<Updates>) -> Option<Offer> {
 /// Looks for an update now (the companion, as it opens, and its About page). A development build has none.
 #[tauri::command]
 pub async fn look_for_update(app: AppHandle) -> Option<Offer> {
-    if cfg!(debug_assertions) {
+    if !UPDATES || cfg!(debug_assertions) {
         return None;
     }
     look(&app).await.ok().flatten()
@@ -127,6 +133,9 @@ pub async fn look_for_update(app: AppHandle) -> Option<Offer> {
 /// the old WestPlay's. Comes back only if it couldn't be installed.
 #[tauri::command]
 pub async fn install_update(app: AppHandle) -> Result<(), String> {
+    if !UPDATES {
+        return Err("noUpdate".into());
+    }
     if westplay_setup::game::running() {
         return Err("gameRunning".into());
     }

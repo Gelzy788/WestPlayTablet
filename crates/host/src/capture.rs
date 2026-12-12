@@ -67,6 +67,8 @@ pub struct Capture {
     /// The page's last frame as captured, without the cursor: what the cursor is drawn over, again as it moves.
     clean: ID3D11Texture2D,
     has_clean: Cell<bool>,
+    /// Remote Screen: counts the page's frames kept in `clean`.
+    clean_count: Cell<u64>,
     /// Draws the cursor (`None`: Direct2D couldn't be had here, and the page draws its own).
     painter: Option<Painter>,
     /// The cursor as last drawn into the shared frame, and when; whether drawing it failed (said once).
@@ -139,6 +141,7 @@ impl Capture {
             abandoned: AtomicBool::new(false),
             clean,
             has_clean: Cell::new(false),
+            clean_count: Cell::new(0),
             painter,
             drawn: Cell::new(None),
             cursor_at: Cell::new(Instant::now()),
@@ -160,6 +163,12 @@ impl Capture {
     /// video, the game's own screen where the cab leaves it); `None` till it's been read.
     pub fn light_under(&self) -> Option<bool> {
         self.under.as_ref().and_then(UnderCursor::light)
+    }
+
+    /// Remote Screen (`remote.rs`): the page's last frame as captured (no cursor, full light), and a count that changes
+    /// with it; `None` till one's been captured.
+    pub fn clean_frame(&self) -> Option<(&ID3D11Texture2D, u64)> {
+        self.has_clean.get().then(|| (&self.clean, self.clean_count.get()))
     }
 
     /// Whether the cursor is drawn here (else the page draws its own).
@@ -255,6 +264,7 @@ impl Capture {
             self.context.CopySubresourceRegion(&self.clean, 0, 0, 0, 0, frame, 0, Some(&region));
         }
         self.has_clean.set(true);
+        self.clean_count.set(self.clean_count.get().wrapping_add(1));
         self.compose(cursor, placement)
     }
 

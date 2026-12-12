@@ -1,0 +1,21 @@
+[package]
+name = "westplay-remote-screen"
+description = "Remote Screen: the cab screen's frames as JPEG over WebSocket, for a tablet on the local network"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "remote_screen"
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "ws"] }
+if-addrs = "0.16"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }
+
+[lints]
+workspace = true

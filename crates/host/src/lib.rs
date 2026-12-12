@@ -26,6 +26,7 @@ mod planner;
 mod play_log;
 mod player;
 mod pointer;
+mod remote;
 pub mod route;
 mod route_change;
 mod safari;
@@ -471,6 +472,8 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
     let mut browser_gone = false;
     let mut gpu_changed = false;
     let mut game_liveness = Liveness::default();
+    // Remote Screen (remote.rs): off till the settings turn it on.
+    let mut remote = remote::Remote::new(config.width, config.height);
     while !stop.load(Ordering::Relaxed) {
         pump_messages();
         host.heartbeat.fetch_add(1, Ordering::Release);
@@ -486,6 +489,7 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 squeeze: page_place.rows as f32 / page_place.height.max(1) as f32,
             };
             pipeline.capture.flush(cursor.look(Instant::now()), placement);
+            remote.turn(&pipeline.gpu, &pipeline.capture);
             // Dark over something light, light over something dark: as the frame shows what's under it, whatever
             // draws it (owner 2026-11-09: "it shouldn't care what lies under it, app or not").
             if let Some(light) = pipeline.capture.light_under()
@@ -729,6 +733,7 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 adapters = graphics::adapters();
                 status.adapters = adapters.clone();
             }
+            remote.apply(config.settings.get().remote_screen);
             let interaction = config.settings.get().interaction;
             pointer.set_sensitivity(interaction.sensitivity.get());
             host.interaction_key.store(interaction.key.virtual_key(), Ordering::Release);

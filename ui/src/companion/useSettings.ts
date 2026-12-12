@@ -47,6 +47,14 @@ export interface Settings {
   }
   /** The language WestPlay speaks in the cab and here: one of the game's (`de_de`), or `null`: the game's. */
   language: string | null
+  /** Remote Screen (`remote_screen::Settings`): the screen on a tablet on the local network; off by default. */
+  remoteScreen?: {
+    enabled: boolean
+    port: number
+    maxSide: number
+    quality: number
+    maxFps: number
+  }
 }
 
 /** Mirrors `westplay_host::settings::CoachSpeakers`: a coach plays through its driver's pair, or through every

@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Remote Screen: the tablet's page (WestPlay, GPL-3.0-or-later). Built into westplay.exe. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>WestPlay Remote Screen</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ccc; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font: 14px system-ui, sans-serif; }
+  #screen { max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; object-fit: contain; display: none; }
+  #status { position: fixed; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 4px;
+            background: rgba(0, 0, 0, 0.6); font-size: 12px; pointer-events: none; }
+</style>
+</head>
+<body>
+<img id="screen" alt="">
+<div id="status">Connecting…</div>
+<script src="client.js"></script>
+</body>
+</html>

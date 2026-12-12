@@ -39,6 +39,9 @@ pub struct Settings {
     /// game's, by its code (`tr_tr`), or `None`: the game's own (owner 2026-11-03).
     #[serde(deserialize_with = "lenient")]
     pub language: Option<LanguageCode>,
+    /// Remote Screen: the screen on a tablet on the local network (`remote_screen`), off by default.
+    #[serde(deserialize_with = "lenient")]
+    pub remote_screen: remote_screen::Settings,
 }
 
 /// One of the game's language codes, as its `config.cfg` writes them (`tr_tr`, `pt_br`): two letters, `_`, two.
@@ -534,6 +537,7 @@ mod tests {
             },
             map: MapSettings { buildings: false, roads: false, fast: true },
             language: LanguageCode::new("pt_br"),
+            remote_screen: remote_screen::Settings { enabled: true, port: 9000, ..Default::default() },
         };
         let json = to_json(&settings);
         assert!(json.contains("\"coach\": \"passengers\""), "{json}");

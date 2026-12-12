@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { create } from 'zustand'
+import { IS_DEMO } from '../../shared/host'
 import type { AppId } from './apps'
 import type { Route } from './navigation'
 
@@ -120,7 +121,7 @@ export function whenTransitionEnds(next: () => void): void {
  * it begins from the current screen.
  */
 export function animateNavigation(launch: Launch | null, update: () => void): void {
-  if (typeof document.startViewTransition !== 'function') {
+  if (!viewTransitions()) {
     update()
     return
   }
@@ -173,7 +174,7 @@ function intoSidebar(root: HTMLElement): void {
  */
 export function animateAppearance(update: () => void): void {
   const root = document.documentElement
-  if (typeof document.startViewTransition !== 'function' || (running && root.dataset.transition !== 'appearance')) {
+  if (!viewTransitions() || (running && root.dataset.transition !== 'appearance')) {
     update()
     return
   }
@@ -187,4 +188,13 @@ export function animateAppearance(update: () => void): void {
     running = null
     delete root.dataset.transition
   })
+}
+
+/**
+ * Whether screen changes animate as View Transitions. Not in the companion's demo (an iframe of its window): there,
+ * opening Maps in one crashes the whole window's renderer (WebView2 and Chromium, 2026-12: "This page is having a
+ * problem" on the onboarding's 4th step), so the demo changes screens without them.
+ */
+function viewTransitions(): boolean {
+  return !IS_DEMO && typeof document.startViewTransition === 'function'
 }

@@ -82,4 +82,11 @@ npm run dev                              # компаньон (debug) + Vite н�
   автообновление + пометка о форке в README + этот файл. Ветка `feature/remote-screen` создана от `main`.
   Проект собирается, дев-компаньон запускается. Плагин в игру ещё не установлен (мастер настройки
   компаньона, шаг «установка»).
-- [ ] Этап 1 — Remote Screen: план и архитектура.
+- [x] Этап 1 — Remote Screen: план и архитектура (`docs/REMOTE_PLAN.md`, выбран вариант A).
+- [x] **Этап 2 — сервер и поток кадров (2026-12-13).** Крейт `crates/remote_screen` (`westplay-remote-screen`):
+  axum на своём tokio-рантайме в отдельном потоке, `0.0.0.0:port`, страница `/` и `/ws` вшиты в бинарник, hello
+  `{type,width,height,version}`, кадры — бинарные JPEG, только последний (`watch`). Хост (`crates/host/src/remote.rs`)
+  читает `clean` из `capture.rs` через staging + `DO_NOT_WAIT` и только при подключённых клиентах; масштаб и JPEG —
+  в потоке кодировщика. Настройки `remoteScreen` в `settings.json` (выкл., порт 8765, 1024 px, q70, 30 к/с).
+  Без касаний, без кадрирования по `page_place`, без переключателя в компаньоне (пока правка `settings.json`).
+  Без игры: `cargo run -p westplay-remote-screen --example serve` — тестовые кадры.

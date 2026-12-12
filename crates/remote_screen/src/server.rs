@@ -16,7 +16,12 @@ use tokio::sync::{oneshot, watch};
 use crate::{Log, Shared, local_ipv4s};
 
 const PAGE: &str = include_str!("../client/index.html");
-const SCRIPT: &str = include_str!("../client/client.js");
+const SCRIPT: &str = include_str!("../client/app.js");
+const MANIFEST: &str = include_str!("../client/manifest.json");
+const ICON_256: &[u8] = include_bytes!("../client/icon-256.png");
+const ICON_512: &[u8] = include_bytes!("../client/icon-512.png");
+/// A silent 3-second 64×36 video the page loops to keep the tablet's screen on (Wake Lock needs https).
+const NO_SLEEP: &[u8] = include_bytes!("../client/nosleep.webm");
 
 #[derive(Clone)]
 pub(crate) struct State {
@@ -55,7 +60,11 @@ pub(crate) fn run(port: u16, state: State, stopped: oneshot::Receiver<()>, log: 
         }
         let app = Router::new()
             .route("/", get(page))
-            .route("/client.js", get(script))
+            .route("/app.js", get(|| file("text/javascript; charset=utf-8", SCRIPT.as_bytes())))
+            .route("/manifest.json", get(|| file("application/manifest+json", MANIFEST.as_bytes())))
+            .route("/icon-256.png", get(|| file("image/png", ICON_256)))
+            .route("/icon-512.png", get(|| file("image/png", ICON_512)))
+            .route("/nosleep.webm", get(|| file("video/webm", NO_SLEEP)))
             .route("/ws", get(socket))
             .with_state(state);
         tokio::select! {
@@ -72,12 +81,14 @@ pub(crate) fn run(port: u16, state: State, stopped: oneshot::Receiver<()>, log: 
     log("Remote Screen: stopped");
 }
 
-async fn page() -> Html<&'static str> {
-    Html(PAGE)
+/// The page; `no-cache`: a tablet checks for a newer WestPlay's page each time instead of keeping an old one.
+async fn page() -> Response {
+    ([(header::CACHE_CONTROL, "no-cache")], Html(PAGE)).into_response()
 }
 
-async fn script() -> Response {
-    ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], SCRIPT).into_response()
+/// One of the page's files, built into the binary.
+async fn file(content_type: &'static str, body: &'static [u8]) -> Response {
+    ([(header::CONTENT_TYPE, content_type), (header::CACHE_CONTROL, "no-cache")], body).into_response()
 }
 
 async fn socket(upgrade: WebSocketUpgrade, axum::extract::State(state): axum::extract::State<State>) -> Response {

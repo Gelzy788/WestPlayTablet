@@ -1,21 +1,64 @@
 <!doctype html>
 <!-- Remote Screen: the tablet's page (WestPlay, GPL-3.0-or-later). Built into westplay.exe. -->
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>WestPlay Remote Screen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
+<title>WestPlay</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="256x256" href="icon-256.png">
+<link rel="apple-touch-icon" href="icon-256.png">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; color: #ccc; overflow: hidden; }
-  body { display: flex; align-items: center; justify-content: center; font: 14px system-ui, sans-serif; }
-  #screen { max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; object-fit: contain; display: none; }
-  #status { position: fixed; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 4px;
-            background: rgba(0, 0, 0, 0.6); font-size: 12px; pointer-events: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #000; color: #ddd; font: 14px/1.3 system-ui, -apple-system, Roboto, sans-serif;
+  }
+  body {
+    position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+    /* No browser gestures: no scrolling, zoom, pull-to-refresh, selection or long-press menu. */
+    touch-action: none; -ms-touch-action: none;
+    overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  canvas { position: absolute; left: 0; top: 0; display: block; z-index: 1; }
+  /* The silent video that keeps the screen on: it fills the screen (Chromium only keeps the screen on for a video
+     that is visible enough), invisible and under the frame. */
+  #wake {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0;
+    opacity: 0; pointer-events: none; object-fit: cover;
+  }
+  #veil {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.55); pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  #veil.off { opacity: 0; }
+  #veil span {
+    padding: 14px 26px; border-radius: 14px; background: rgba(30, 30, 30, 0.85);
+    font-size: 22px; color: #fff;
+  }
+  #debug {
+    position: absolute; left: 8px; top: 8px; z-index: 3; display: none;
+    padding: 6px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.7);
+    font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; color: #7f7; white-space: pre;
+    pointer-events: none;
+  }
+  #debug.on { display: block; }
 </style>
 </head>
 <body>
-<img id="screen" alt="">
-<div id="status">Connecting…</div>
-<script src="client.js"></script>
+<video id="wake" src="nosleep.webm" muted loop playsinline webkit-playsinline preload="auto" disableremoteplayback></video>
+<canvas id="screen"></canvas>
+<div id="veil"><span>Подключение к WestPlay…</span></div>
+<div id="debug"></div>
+<script src="app.js"></script>
 </body>
 </html>

@@ -90,3 +90,10 @@ npm run dev                              # компаньон (debug) + Vite н�
   в потоке кодировщика. Настройки `remoteScreen` в `settings.json` (выкл., порт 8765, 1024 px, q70, 30 к/с).
   Без касаний, без кадрирования по `page_place`, без переключателя в компаньоне (пока правка `settings.json`).
   Без игры: `cargo run -p westplay-remote-screen --example serve` — тестовые кадры.
+- [x] **Этап 3 — веб-клиент для планшета (2026-12-13).** `crates/remote_screen/client/`: `index.html` + `app.js`
+  (ES5, без сборки), `manifest.json`, `icon-256/512.png`, `nosleep.webm` (беззвучное видео 64×36, 2,8 с,
+  записано MediaRecorder'ом) — всё вшито через `include_str!/include_bytes!` в `server.rs`. Canvas, letterbox
+  считает `fitFrame()` (+ `toFrame()` для касаний на этапе 4, `window.WestPlayRemote`); декодируется только
+  новейший кадр (`createImageBitmap` → `close()`, иначе `<img>` + `revokeObjectURL`), рисуется в rAF.
+  Переподключение 1→2→4→8→10 с, плашка «Подключение к WestPlay…». По касанию — fullscreen + видео (Wake Lock
+  только на https). Тройное касание в левый верхний угол — отладка. Проверено в Chromium 1280×800, не на планшете.
